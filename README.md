@@ -33,3 +33,19 @@ best epoch 29
 - CNN v1은 20 dB에서 16QAM의 20.1%를 QPSK·8PSK로 오분류 → v2는 0%
 - CNN v2: kernel_size=1 Conv1d 3층(심볼별 특징) + global average pooling + FC 2층
 - ALRT의 "심볼별 log-likelihood 합" 구조를 따라 설계
+
+### S2 위상 오프셋 실험 결과 (2026-12-03)
+
+프레임마다 0 ~ 2π 임의 위상 회전을 적용한 test set 기준
+
+| 방법 | 10 dB 이상 평균 | 90% 도달 SNR |
+| --- | --- | --- |
+| ALRT (위상 0 가정) | 53.50% | 도달 못 함 |
+| CNN v2 (회전 없이 학습) | 51.94% | 도달 못 함 |
+| CNN v2 (회전 데이터로 학습, 100 epoch) | 99.42% | 5.57 dB |
+| 위상 평균 ALRT (위상 모를 때 최적) | 100% | 3.67 dB |
+
+- 위상 평균 ALRT 대비 격차: 40 epoch 4.36 dB → 100 epoch 1.90 dB
+- val acc가 35~38, 60~64 epoch에서 계단식으로 상승 후 80 epoch 이후 수렴
+- 위상 평균 ALRT: 0 ~ π 구간 32개 위상 격자 (4개 constellation 모두 π 회전 대칭)
+- test 계산 시간: 위상 평균 ALRT 284초 vs CNN 추론 1초 미만
